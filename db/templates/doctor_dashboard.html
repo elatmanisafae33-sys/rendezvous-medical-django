@@ -1,0 +1,489 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tableau de bord Médecin - MediRDV{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Message de bienvenue personnalisé -->
+        <div class="col-12 mb-4">
+            <div class="card border-0 bg-gradient-primary text-white shadow-lg">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="badge bg-white text-primary rounded-circle p-3 me-3">
+                                    <i class="bi bi-stethoscope" style="font-size: 1.5rem;"></i>
+                                </div>
+                                <div>
+                                    <h1 class="mb-1 fw-bold">Bonjour Dr {{ doctor.first_name }} {{ doctor.last_name }}</h1>
+                                    <p class="mb-0 opacity-75">
+                                        <i class="bi bi-award"></i> {{ doctor.specialization }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="alert alert-light bg-white bg-opacity-10 border-0">
+                                <p class="mb-0">
+                                    <i class="bi bi-calendar-check"></i> 
+                                    Bienvenue dans votre espace MediRDV. Gérez vos rendez-vous et patients en toute simplicité.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <div class="bg-white bg-opacity-10 rounded-3 p-3">
+                                <div class="d-flex flex-column align-items-md-end">
+                                    <h3 class="mb-1 fw-bold">{{ stats.total }}</h3>
+                                    <small class="opacity-75">Total rendez-vous</small>
+                                    <div class="mt-2">
+                                        <span class="badge bg-success me-1">
+                                            <i class="bi bi-check-circle"></i> {{ stats.confirmed }}
+                                        </span>
+                                        <span class="badge bg-warning">
+                                            <i class="bi bi-clock"></i> {{ stats.pending }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Confirmés
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.confirmed }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-check-circle text-success" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                En attente
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.pending }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-clock text-warning" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Aujourd'hui
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.today }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-calendar-day text-info" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Patients
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.patients }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-people text-primary" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rendez-vous du jour -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-calendar-check"></i> Rendez-vous du jour
+                    </h6>
+                    <a href="{% url 'doctors_list' %}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus"></i> Nouveau
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if today_appointments_list %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>Heure</th>
+                                        <th>Patient</th>
+                                        <th>Contact</th>
+                                        <th>Statut</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for appointment in today_appointments_list %}
+                                    <tr>
+                                        <td>{{ appointment.time }}</td>
+                                        <td>
+                                            <strong>{{ appointment.patient.first_name }} {{ appointment.patient.last_name }}</strong>
+                                            {% if appointment.patient.date_of_birth %}
+                                                <br><small class="text-muted">{{ appointment.patient.age }} ans</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small>{{ appointment.patient.phone }}</small>
+                                            <br><small class="text-muted">{{ appointment.patient.email }}</small>
+                                        </td>
+                                        <td>
+                                            {% if appointment.status == 'scheduled' %}
+                                                <span class="badge bg-warning">En attente</span>
+                                            {% elif appointment.status == 'confirmed' %}
+                                                <span class="badge bg-success">Confirmé</span>
+                                            {% elif appointment.status == 'rejected' %}
+                                                <span class="badge bg-danger">Refusé</span>
+                                            {% elif appointment.status == 'rescheduled' %}
+                                                <span class="badge bg-primary">Reporté</span>
+                                            {% elif appointment.status == 'cancelled' %}
+                                                <span class="badge bg-dark">Annulé par patient</span>
+                                            {% elif appointment.status == 'completed' %}
+                                                <span class="badge bg-secondary">Terminé</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                {% if appointment.status == 'scheduled' or appointment.status == 'rescheduled' %}
+                                                    <a href="{% url 'confirm_appointment' appointment.id %}" class="btn btn-sm btn-success text-white" title="Confirmer">
+                                                        <i class="bi bi-check-circle"></i> Confirmer
+                                                    </a>
+                                                    <button type="button" class="btn btn-sm btn-warning text-dark" data-bs-toggle="modal" data-bs-target="#rescheduleModal{{ appointment.id }}" title="Reporter">
+                                                        <i class="bi bi-calendar-event"></i> Reporter
+                                                    </button>
+                                                    <a href="{% url 'reject_appointment' appointment.id %}" class="btn btn-sm btn-danger text-white" title="Refuser">
+                                                        <i class="bi bi-x-circle"></i> Refuser
+                                                    </a>
+                                                {% elif appointment.status == 'confirmed' %}
+                                                    <a href="{% url 'complete_appointment' appointment.id %}" class="btn btn-sm btn-primary">
+                                                        <i class="bi bi-check2-all"></i> Terminer
+                                                    </a>
+                                                    <button type="button" class="btn btn-sm btn-warning text-dark" data-bs-toggle="modal" data-bs-target="#rescheduleModal{{ appointment.id }}" title="Reporter">
+                                                        <i class="bi bi-calendar-event"></i> Reporter
+                                                    </button>
+                                                {% elif appointment.status == 'completed' %}
+                                                    <a href="{% url 'create_medical_record' appointment.id %}" class="btn btn-sm btn-info text-white">
+                                                        <i class="bi bi-file-earmark-medical"></i> Dossier
+                                                    </a>
+                                                {% endif %}
+                                            </div>
+                                            
+                                            <!-- Modal de Report -->
+                                            {% if appointment.status == 'scheduled' or appointment.status == 'rescheduled' or appointment.status == 'confirmed' %}
+                                            <div class="modal fade" id="rescheduleModal{{ appointment.id }}" tabindex="-1" aria-labelledby="rescheduleModalLabel{{ appointment.id }}" aria-hidden="true">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <form action="{% url 'reschedule_appointment' appointment.id %}" method="post">
+                                                            {% csrf_token %}
+                                                            <div class="modal-header bg-warning">
+                                                                <h5 class="modal-title text-dark" id="rescheduleModalLabel{{ appointment.id }}"><i class="bi bi-calendar-event"></i> Reporter le rendez-vous</h5>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                            </div>
+                                                            <div class="modal-body text-start">
+                                                                <p>Patient: <strong>{{ appointment.patient.first_name }} {{ appointment.patient.last_name }}</strong></p>
+                                                                <p>Date actuelle: <strong>{{ appointment.date|date:"d/m/Y" }} à {{ appointment.time|time:"H:i" }}</strong></p>
+                                                                
+                                                                <div class="mb-3">
+                                                                    <label for="date{{ appointment.id }}" class="form-label">Nouvelle Date</label>
+                                                                    <input type="date" class="form-control" id="date{{ appointment.id }}" name="date" required value="{{ appointment.date|date:'Y-m-d' }}">
+                                                                </div>
+                                                                <div class="mb-3">
+                                                                    <label for="time{{ appointment.id }}" class="form-label">Nouvelle Heure</label>
+                                                                    <input type="time" class="form-control" id="time{{ appointment.id }}" name="time" required value="{{ appointment.time|time:'H:i' }}">
+                                                                </div>
+                                                                <div class="mb-3">
+                                                                    <label for="comment{{ appointment.id }}" class="form-label">Commentaire (Raison du report)</label>
+                                                                    <textarea class="form-control" id="comment{{ appointment.id }}" name="comment" rows="2" placeholder="Ex: Urgence médicale..."></textarea>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                                                <button type="submit" class="btn btn-warning text-dark"><i class="bi bi-check-lg"></i> Valider le report</button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">Aucun rendez-vous aujourd'hui</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Rendez-vous à confirmer -->
+            <div class="card shadow mt-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-warning">
+                        <i class="bi bi-clock-history"></i> Rendez-vous à confirmer
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if pending_appointments %}
+                        <div class="row">
+                        {% for appointment in pending_appointments %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card border-left-warning shadow-sm h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h6 class="font-weight-bold text-dark mb-0">
+                                                {{ appointment.patient.first_name }} {{ appointment.patient.last_name }}
+                                            </h6>
+                                            <span class="badge bg-warning text-dark">En attente</span>
+                                        </div>
+                                        <p class="text-muted small mb-2">
+                                            <i class="bi bi-calendar-event"></i> {{ appointment.date|date:"d/m/Y" }} à {{ appointment.time|time:"H:i" }}
+                                        </p>
+                                        <div class="d-flex gap-2 mt-3">
+                                            <a href="{% url 'confirm_appointment' appointment.id %}" class="btn btn-sm btn-success w-100 text-white" title="Confirmer">
+                                                <i class="bi bi-check-circle"></i> Confirmer
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-warning w-100 text-dark" data-bs-toggle="modal" data-bs-target="#rescheduleModalPending{{ appointment.id }}" title="Reporter">
+                                                <i class="bi bi-calendar-event"></i> Reporter
+                                            </button>
+                                            <a href="{% url 'reject_appointment' appointment.id %}" class="btn btn-sm btn-danger w-100 text-white" title="Refuser">
+                                                <i class="bi bi-x-circle"></i> Refuser
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Modal de Report -->
+                            <div class="modal fade" id="rescheduleModalPending{{ appointment.id }}" tabindex="-1" aria-labelledby="rescheduleModalPendingLabel{{ appointment.id }}" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form action="{% url 'reschedule_appointment' appointment.id %}" method="post">
+                                            {% csrf_token %}
+                                            <div class="modal-header bg-warning">
+                                                <h5 class="modal-title text-dark" id="rescheduleModalPendingLabel{{ appointment.id }}"><i class="bi bi-calendar-event"></i> Reporter le rendez-vous</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body text-start">
+                                                <p>Patient: <strong>{{ appointment.patient.first_name }} {{ appointment.patient.last_name }}</strong></p>
+                                                <p>Date actuelle: <strong>{{ appointment.date|date:"d/m/Y" }} à {{ appointment.time|time:"H:i" }}</strong></p>
+                                                
+                                                <div class="mb-3">
+                                                    <label for="date{{ appointment.id }}" class="form-label">Nouvelle Date</label>
+                                                    <input type="date" class="form-control" id="date{{ appointment.id }}" name="date" required value="{{ appointment.date|date:'Y-m-d' }}">
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="time{{ appointment.id }}" class="form-label">Nouvelle Heure</label>
+                                                    <input type="time" class="form-control" id="time{{ appointment.id }}" name="time" required value="{{ appointment.time|time:'H:i' }}">
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="comment{{ appointment.id }}" class="form-label">Commentaire (Raison du report)</label>
+                                                    <textarea class="form-control" id="comment{{ appointment.id }}" name="comment" rows="2" placeholder="Ex: Urgence médicale..."></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                                <button type="submit" class="btn btn-warning text-dark"><i class="bi bi-check-lg"></i> Valider le report</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-check-circle text-success opacity-50" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">Aucun rendez-vous en attente de confirmation</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Patients récents -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-people"></i> Patients récents
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_patients %}
+                        {% for patient in recent_patients %}
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="flex-shrink-0">
+                                <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                    <i class="bi bi-person text-white"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-0">{{ patient.first_name }} {{ patient.last_name }}</h6>
+                                <small class="text-muted">{{ patient.email }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-people text-muted" style="font-size: 2rem;"></i>
+                            <p class="text-muted mt-2">Aucun patient enregistré</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.border-left-success {
+    border-left: 0.25rem solid #1cc88a !important;
+}
+.border-left-warning {
+    border-left: 0.25rem solid #f6c23e !important;
+}
+.border-left-info {
+    border-left: 0.25rem solid #36b9cc !important;
+}
+.border-left-primary {
+    border-left: 0.25rem solid #4e73df !important;
+}
+
+.text-xs {
+    font-size: 0.7rem;
+}
+
+.font-weight-bold {
+    font-weight: 700 !important;
+}
+
+.text-gray-800 {
+    color: #5a5c69 !important;
+}
+
+.card {
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.btn-group .btn {
+    margin: 0 2px;
+}
+
+.table th {
+    background-color: #f8f9fc;
+    border-top: none;
+}
+
+/* Styles pour le message de bienvenue */
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+.shadow-lg {
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
+}
+
+.rounded-3 {
+    border-radius: 0.5rem !important;
+}
+
+.opacity-75 {
+    opacity: 0.75 !important;
+}
+
+.bg-opacity-10 {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.fw-bold {
+    font-weight: 700 !important;
+}
+
+/* Animation subtile pour les badges */
+.badge {
+    transition: all 0.3s ease;
+}
+
+.badge:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Style pour l'icône médicale */
+.badge.rounded-circle {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.badge.rounded-circle:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Style pour le message de bienvenue */
+.alert-light {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .badge.rounded-circle {
+        width: 50px;
+        height: 50px;
+    }
+    
+    h1 {
+        font-size: 1.5rem !important;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4 text-primary"><i class="bi bi-clock-history"></i> Mon Historique Médical</h2>
+    
+    {% if records %}
+    <div class="row">
+        {% for record in records %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-dark"><i class="bi bi-calendar-event"></i> {{ record.appointment.date|date:"d F Y" }}</span>
+                    <span class="badge bg-primary">Dr {{ record.doctor.last_name }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6 class="text-primary fw-bold"><i class="bi bi-activity"></i> Diagnostic</h6>
+                        <p class="card-text text-muted">{{ record.diagnosis }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6 class="text-success fw-bold"><i class="bi bi-capsule"></i> Traitement</h6>
+                        <p class="card-text text-muted">{{ record.treatment }}</p>
+                    </div>
+                    {% if record.prescription %}
+                    <div class="mb-3">
+                        <h6 class="text-info fw-bold"><i class="bi bi-receipt"></i> Prescription</h6>
+                        <div class="p-2 bg-light rounded small">
+                            {{ record.prescription|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if record.notes %}
+                    <div class="mt-2 small text-muted">
+                        <i class="bi bi-info-circle"></i> <strong>Notes:</strong> {{ record.notes }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <div class="display-1 text-muted mb-4"><i class="bi bi-folder-x"></i></div>
+        <h3>Aucun dossier médical trouvé</h3>
+        <p class="text-muted">Vos dossiers apparaîtront ici une fois que vos médecins les auront complétés.</p>
+        <a href="{% url 'dashboard' %}" class="btn btn-primary mt-3">Retour au tableau de bord</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "admin/login.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .login {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        padding: 40px;
+        margin-top: 50px;
+    }
+    
+    .login #header {
+        background: none;
+        border: none;
+        padding: 0 0 30px 0;
+        text-align: center;
+    }
+    
+    .login #header h1 {
+        color: #667eea;
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0;
+    }
+    
+    .login .form-row {
+        padding: 10px 0;
+    }
+    
+    .login label {
+        color: #5a5c69;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+    
+    .login input[type="text"],
+    .login input[type="password"] {
+        border: 2px solid #e3e6f0;
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-size: 16px;
+        transition: border-color 0.3s ease;
+    }
+    
+    .login input[type="text"]:focus,
+    .login input[type="password"]:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    
+    .login .submit-row {
+        padding: 20px 0 0 0;
+        text-align: center;
+    }
+    
+    .login .submit-row input {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        padding: 12px 40px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    .login .submit-row input:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    }
+    
+    .login .password-reset-link {
+        text-align: center;
+        margin-top: 20px;
+    }
+    
+    .login .password-reset-link a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .login .password-reset-link a:hover {
+        text-decoration: underline;
+    }
+    
+    .login .message {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+        font-weight: 500;
+    }
+    
+    .login .errornote {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+        font-weight: 500;
+    }
+</style>
+{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">Tableau de bord MediRDV</h1>
+{% endblock %}
+
+{% block content_title %}{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
